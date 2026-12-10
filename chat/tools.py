@@ -107,7 +107,7 @@ def remove_measurement(measurement_id: str) -> dict:
 
 def list_choices(furniture_id: str) -> dict:
     """Parts of a furniture type the owner can choose (finish, board, mattress...) with options and rates."""
-    return {"ok": True, "furniture_id": furniture_id, "slots": est.list_slots(furniture_id)}
+    return jsonable({"ok": True, "furniture_id": furniture_id, "slots": est.list_slots(furniture_id)})
 
 
 def _resolve_estimate_item(furniture: str, width_ft: float = 0, height_ft: float = 0, depth_ft: float = 0,

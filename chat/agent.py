@@ -17,6 +17,7 @@ from google.adk.agents import Agent
 from google.adk.tools.agent_tool import AgentTool
 
 from backend.tools import check_gate
+from chat.guardrails import customer_domain_guardrail, domain_guardrail, enforce_scope_before_model
 from chat.tools import (  # noqa: F401 - re-export common helpers for direct callers/tests
     CUSTOMER_TOOLS,
     ESTIMATION_TOOLS,
@@ -59,6 +60,7 @@ Rules:
 - Return exact IDs (customer_id, project_id, measurement_id, furniture_id) and any warnings or missing fields clearly.
 """,
     tools=PROJECT_TOOLS,
+    before_model_callback=enforce_scope_before_model,
     before_tool_callback=_gate,
 )
 
@@ -85,6 +87,7 @@ Rules:
 - Show money as Indian rupees like Rs 1,02,377. Return exact quote_id, total_inr, approval status, and warnings.
 """,
     tools=ESTIMATION_TOOLS,
+    before_model_callback=enforce_scope_before_model,
     before_tool_callback=_gate,
 )
 
@@ -107,6 +110,7 @@ Rules:
 - Return exact po_id, supplier names, shortfalls, unpriced materials, and totals.
 """,
     tools=PROCUREMENT_TOOLS,
+    before_model_callback=enforce_scope_before_model,
     before_tool_callback=_gate,
 )
 
@@ -127,6 +131,7 @@ Rules:
 - Return exact worker_id, attendance_id, dates, advances, and net pay figures.
 """,
     tools=WORKER_TOOLS,
+    before_model_callback=enforce_scope_before_model,
     before_tool_callback=_gate,
 )
 
@@ -169,6 +174,8 @@ root_agent = Agent(
         AgentTool(agent=workers_agent),
         *MAIN_DIRECT_TOOLS,
     ],
+    before_agent_callback=domain_guardrail,
+    before_model_callback=enforce_scope_before_model,
     before_tool_callback=_gate,
 )
 
@@ -190,4 +197,6 @@ customer_agent = Agent(
     model=MODEL,
     instruction=CUSTOMER_INSTRUCTION,
     tools=CUSTOMER_TOOLS,
+    before_agent_callback=customer_domain_guardrail,
+    before_model_callback=enforce_scope_before_model,
 )
