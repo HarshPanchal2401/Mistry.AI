@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistry.AI — Interactive System Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #f8fafc;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .tree-line { stroke: var(--primary); stroke-width: 2; fill: none; }
+    .card-hover { transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    .selected-ring { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .selected-ring-green { outline: 2px solid var(--success); outline-offset: 2px; }
+  </style>
+  <script>
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Mistry.AI</span>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Interactive System &amp; Architecture Explorer</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Voice &amp; chat assistant for furniture workshops · Google ADK (<code class="font-mono">chat/</code>) · Deterministic Engine (<code class="font-mono">backend/</code>) · 18 Supabase Tables
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button"
+          class="cursor-pointer px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium">
+          Toggle Theme
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Bar -->
+    <nav class="flex items-center gap-2 overflow-x-auto pb-1" id="mainNav"></nav>
+
+    <!-- TAB 1: OVERVIEW & UI FLOW -->
+    <section data-view="ui" class="view-panel space-y-5">
+      <!-- Quick Hero Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">AI Agents</div>
+          <div class="text-xl font-semibold mt-1">6 Agents</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">1 Main + 4 Sub + 1 Customer</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Backend Tools</div>
+          <div class="text-xl font-semibold mt-1">46+ Tools</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Deterministic Python rules</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Guardrails &amp; Gate</div>
+          <div class="text-xl font-semibold mt-1">3 Layers</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Scope L1/L2 + Owner Lock</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Supabase Database</div>
+          <div class="text-xl font-semibold mt-1">18 Tables</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5">73 furniture · 834 rules</div>
+        </div>
+      </div>
+
+      <!-- Current vs Planned UI Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--success)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Current UI (Live Today)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Already built and working in this repository</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full border border-[var(--success)] text-[var(--success)] text-xs font-medium">Ready to Run</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold font-mono">1. ADK Web UI (adk web)</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-xs">Browser</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1.5">
+                Loads <code class="font-mono">chat/agent.py → root_agent</code>. Shows chat messages, tool calls, and agent responses visually in the browser.
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold font-mono">2. Terminal CLI (chat/run.py)</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-xs">3 Modes</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2">
+                  <div class="font-semibold">Owner</div>
+                  <div class="text-[var(--muted-foreground)] font-mono mt-0.5">chat\run.py</div>
+                </div>
+                <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2">
+                  <div class="font-semibold">Verified Owner</div>
+                  <div class="text-[var(--muted-foreground)] font-mono mt-0.5">--verified</div>
+                </div>
+                <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2">
+                  <div class="font-semibold">Customer</div>
+                  <div class="text-[var(--muted-foreground)] font-mono mt-0.5">--customer ID</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Planned UI (From Project PDF)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Next phase on top of the current ADK backend</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium">Roadmap</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+              <div class="text-xs font-semibold">FastAPI + WebSocket + Gemini Live Audio</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                Streams workshop speech in Gujarati/Hindi/English with mid-sentence interruptions (<code class="font-mono">"Nahi nahi, height 6 foot"</code>).
+              </p>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+              <div class="text-xs font-semibold">Next.js Owner Live Dashboard</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                Live transcript, agent step latency view, 1-click Approval buttons (<code class="font-mono">owner_verified=True</code>), low-stock alerts &amp; attendance.
+              </p>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+              <div class="text-xs font-semibold">Customer Voice App &amp; Notifications</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">
+                Connects directly to <code class="font-mono">mistry_customer_agent</code> for quote approvals, status, and alerts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Principles -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5">
+        <h2 class="text-sm font-semibold mb-3">Why Mistry.AI Is Safe &amp; Reliable</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+            <div class="font-semibold text-[var(--primary)]">1. Zero AI Math</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Gemini never calculates totals, sheets, GST, or salaries. Python (<code class="font-mono">estimation.py</code>) computes every number.</p>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+            <div class="font-semibold text-[var(--warning)]">2. Hard Owner Lock (🔒)</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Sending POs, big discounts, or approving draft rules is blocked in Python until <code class="font-mono">owner_verified=True</code>.</p>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5">
+            <div class="font-semibold text-[var(--success)]">3. Isolated Customer View</div>
+            <p class="text-[var(--muted-foreground)] mt-1">Customer agent only reads that customer's own projects and hides internal costs &amp; profit margins.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE HIERARCHICAL MULTI-AGENT EXPLORER -->
+    <section data-view="agents" class="view-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left: Visual Hierarchy Tree (7 cols) -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 class="text-base font-semibold">Hierarchical Agent Tree</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Click any agent below to inspect its work and tools on the right →</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] font-mono">AgentTool Pattern</span>
+          </div>
+
+          <!-- Owner Tree -->
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">Owner Multi-Agent System</div>
+
+            <!-- L0 -->
+            <div class="max-w-xs mx-auto rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-center text-xs">
+              <div class="font-semibold">Level 0: Owner Session</div>
+              <div class="text-[var(--muted-foreground)]">Guardrail check → Main Agent</div>
+            </div>
+
+            <div class="flex justify-center"><div class="w-0.5 h-3.5 bg-[var(--primary)]"></div></div>
+
+            <!-- L1: Main Agent -->
+            <button type="button" data-select-agent="main"
+              class="agent-node card-hover w-full max-w-md mx-auto block cursor-pointer rounded-xl border-2 border-[var(--primary)] bg-[var(--card)] p-3.5 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">L1</span>
+                  <span class="text-sm font-semibold font-mono">mistry_main_agent</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">8 tools</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1">Orchestrator: understands Gujarati/Hindi/English, delegates to 4 sub-agents, handles approvals &amp; undo.</p>
+            </button>
+
+            <!-- Connectors -->
+            <div class="hidden sm:block">
+              <svg class="w-full h-8" viewBox="0 0 600 32" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="300" y1="0" x2="300" y2="16" class="tree-line" />
+                <line x1="75" y1="16" x2="525" y2="16" class="tree-line" />
+                <line x1="75" y1="16" x2="75" y2="32" class="tree-line" />
+                <line x1="225" y1="16" x2="225" y2="32" class="tree-line" />
+                <line x1="375" y1="16" x2="375" y2="32" class="tree-line" />
+                <line x1="525" y1="16" x2="525" y2="32" class="tree-line" />
+              </svg>
+            </div>
+            <div class="sm:hidden text-center text-xs text-[var(--primary)] py-1">↓ commands 4 specialists ↓</div>
+
+            <!-- L2: 4 Sub-agents -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" data-select-agent="project"
+                class="agent-node card-hover cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-left">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold font-mono">L2 · project_agent</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">10</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Customers, sites &amp; room sizes</p>
+              </button>
+
+              <button type="button" data-select-agent="estimation"
+                class="agent-node card-hover cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-left">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold font-mono">L2 · estimation_agent</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">17</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Prices, quotes, discounts &amp; rules</p>
+              </button>
+
+              <button type="button" data-select-agent="procurement"
+                class="agent-node card-hover cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-left">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold font-mono">L2 · procurement_agent</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">10</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Stock, suppliers &amp; purchase orders</p>
+              </button>
+
+              <button type="button" data-select-agent="workers"
+                class="agent-node card-hover cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-left">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-semibold font-mono">L2 · workers_agent</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">6</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">Workers, attendance &amp; payroll</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Separate Customer Tree -->
+          <div class="rounded-xl border border-[var(--success)] bg-[var(--background)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--success)]">Separate Customer Tree (No Handoff to Owner)</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Locked to <code class="font-mono">state["customer_id"]</code> so customers only see their own quotes.</p>
+            </div>
+            <button type="button" data-select-agent="customer"
+              class="agent-node card-hover cursor-pointer rounded-xl border-2 border-[var(--success)] bg-[var(--card)] px-3.5 py-2.5 text-left">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold font-mono">mistry_customer_agent</span>
+                <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">6 tools</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Agent & Tool Inspector (5 cols) -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div>
+              <span id="inspRoleBadge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
+              <h3 id="inspAgentName" class="text-base font-semibold font-mono mt-1.5"></h3>
+              <p id="inspAgentWork" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+            </div>
+            <span id="inspToolCount" class="shrink-0 px-2 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono"></span>
+          </div>
+
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-3 text-xs">
+            <span class="font-semibold text-[var(--primary)]">Example prompt: </span>
+            <span id="inspExample" class="text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <div class="space-y-2">
+            <input id="toolSearchInput" type="text" placeholder="Filter tools in this agent..."
+              class="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            <div id="inspToolList" class="space-y-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 3: INTERACTIVE REQUEST & GUARDRAIL SIMULATOR -->
+    <section data-view="flow" class="view-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">Live Request &amp; Guardrail Simulator</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Pick a real scenario and step through what happens inside Mistry.AI</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="prevStepBtn" type="button" class="cursor-pointer px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-xs font-medium">← Prev</button>
+            <button id="nextStepBtn" type="button" class="cursor-pointer px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">Next Step →</button>
+          </div>
+        </div>
+
+        <!-- Scenario Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="scenarioButtons"></div>
+
+        <!-- Stepper Track -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="stepperTrack"></div>
+
+        <!-- Step Explanation Box -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="simStepNum" class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"></span>
+              <h3 id="simStepTitle" class="text-sm font-semibold"></h3>
+            </div>
+            <span id="simStepStatus" class="px-2.5 py-0.5 rounded-full text-xs font-medium border"></span>
+          </div>
+          <p id="simStepDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 font-mono text-xs overflow-x-auto" id="simStepPayload"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA FLOW -->
+    <section data-view="data" class="view-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-5">
+        <div>
+          <h2 class="text-base font-semibold">How Data Moves (Cache → Pure Engine → Atomic DB)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Designed so remote Supabase Postgres stays fast (0-3 round trips per tool)</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Stage 1</span>
+              <code class="text-xs font-mono text-[var(--primary)]">backend/refdata.py</code>
+            </div>
+            <h3 class="text-sm font-semibold">One-Trip Reference Cache</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              At startup (<code class="font-mono">warm_up()</code>), loads <strong>9 rule &amp; catalog tables</strong> in <strong>1 pipelined call</strong> (300s TTL; cleared automatically when rules change).
+            </p>
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5 text-xs text-[var(--muted-foreground)]">
+              Pre-computes <code class="font-mono">best_price</code> (cheapest in-stock supplier for each of 603 materials).
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Stage 2</span>
+              <code class="text-xs font-mono text-[var(--primary)]">backend/estimation.py</code>
+            </div>
+            <h3 class="text-sm font-semibold">Zero-DB Math Engine</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Computes BOQ &amp; totals purely in Python memory (<strong>0 DB round trips</strong>):
+            </p>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1">
+              <li>• Sums raw sheet qty across items, then rounds up</li>
+              <li>• Adds slot choices (veneer, acrylic, mattress, etc.)</li>
+              <li>• Adds automatic &amp; extra services</li>
+              <li>• Applies overhead, margin, discount &amp; GST</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Stage 3</span>
+              <code class="text-xs font-mono text-[var(--primary)]">backend/db.py</code>
+            </div>
+            <h3 class="text-sm font-semibold">Atomic Writes &amp; Undo Log</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Live tables (customers, projects, quotes, stock, POs, workers) are <strong>never cached</strong>. Writes use <code class="font-mono">db.batch()</code> to save data + <code class="font-mono">action_log</code> together.
+            </p>
+            <div class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-2.5 text-xs text-[var(--muted-foreground)]">
+              Auto-retries up to 3× if Supabase closes an idle connection.
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[var(--success)] bg-[var(--background)] p-4 text-xs text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">Customer Isolation &amp; Safety:</strong> <code class="font-mono">chat/tools.py</code> verifies <code class="font-mono">projects.customer_id == state["customer_id"]</code> before reading/answering quotes, and <code class="font-mono">quotation_message()</code> hides internal material costs, overheads, and margins.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATABASE DATA & TYPES EXPLORER -->
+    <section data-view="inventory" class="view-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">Database Data &amp; Types (18 Supabase Postgres Tables)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Filter by group or search any table/column — click a table to inspect all column types</p>
+          </div>
+          <input id="dbSearchInput" type="text" placeholder="Search table or column (e.g. quotations, jsonb)..."
+            class="w-full sm:w-72 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+
+        <!-- Group Filters -->
+        <div class="flex flex-wrap gap-1.5" id="dbFilterBtns"></div>
+
+        <!-- Master-Detail Schema Explorer -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="dbTableCards"></div>
+
+          <div class="lg:col-span-5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+              <div>
+                <div id="dbInspGroup" class="text-xs font-medium text-[var(--primary)]"></div>
+                <h3 id="dbInspName" class="text-base font-semibold font-mono mt-0.5"></h3>
+                <p id="dbInspDesc" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+              </div>
+              <span id="dbInspRows" class="shrink-0 px-2 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono"></span>
+            </div>
+            <div class="text-xs font-semibold">Columns &amp; PostgreSQL Types</div>
+            <div id="dbInspCols" class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Guided Tour Bar -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <span class="text-[var(--muted-foreground)]" id="tourHint">Step 1 of 5 · Overview &amp; UI</span>
+      <div class="flex items-center gap-2">
+        <button id="tourPrev" type="button" class="cursor-pointer px-3 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)]">← Previous</button>
+        <button id="tourNext" type="button" class="cursor-pointer px-3 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)]">Next Section →</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Theme toggle
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    // Primary View Tabs + Guided Tour
+    const VIEWS = [
+      { id: "ui", label: "1. Overview & UI" },
+      { id: "agents", label: "2. Multi-Agent Tree" },
+      { id: "flow", label: "3. Request & Guardrails" },
+      { id: "data", label: "4. Data Flow" },
+      { id: "inventory", label: "5. Database (18 Tables)" }
+    ];
+    let currentViewIdx = 0;
+
+    const navEl = document.getElementById("mainNav");
+    const panels = document.querySelectorAll(".view-panel");
+    const tourHint = document.getElementById("tourHint");
+
+    VIEWS.forEach((v, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.viewBtn = v.id;
+      btn.textContent = v.label;
+      btn.addEventListener("click", () => switchView(idx));
+      navEl.appendChild(btn);
+    });
+
+    function switchView(idx) {
+      currentViewIdx = Math.max(0, Math.min(VIEWS.length - 1, idx));
+      const activeId = VIEWS[currentViewIdx].id;
+      document.querySelectorAll("[data-view-btn]").forEach(b => {
+        const active = b.dataset.viewBtn === activeId;
+        b.className = active
+          ? "cursor-pointer whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "cursor-pointer whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)]";
+      });
+      panels.forEach(p => p.classList.toggle("hidden", p.dataset.view !== activeId));
+      tourHint.textContent = `Section ${currentViewIdx + 1} of ${VIEWS.length} · ${VIEWS[currentViewIdx].label.replace(/^\d+\.\s*/, "")}`;
+      document.getElementById("tourPrev").disabled = currentViewIdx === 0;
+      document.getElementById("tourNext").disabled = currentViewIdx === VIEWS.length - 1;
+    }
+
+    document.getElementById("tourPrev").addEventListener("click", () => switchView(currentViewIdx - 1));
+    document.getElementById("tourNext").addEventListener("click", () => switchView(currentViewIdx + 1));
+    switchView(0);
+
+    // TAB 2: Agent Inspector Data
+    const AGENTS = {
+      main: {
+        role: "Level 1 · Owner Orchestrator",
+        name: "mistry_main_agent",
+        work: "Speaks Gujarati, Hindi, or English; plans multi-step work; calls the 4 specialist sub-agents; handles approvals & undo.",
+        example: '"Rahul Patel no navo project banavo, 2 king bed ane 1 dining table 5x3"',
+        tools: [
+          ["AgentTool(project_agent)", "handoff", "Delegates customer, project, and measurement tasks"],
+          ["AgentTool(estimation_agent)", "handoff", "Delegates quick estimates, quotes, discounts & draft rules"],
+          ["AgentTool(procurement_agent)", "handoff", "Delegates stock checks, suppliers & purchase orders"],
+          ["AgentTool(workers_agent)", "handoff", "Delegates worker roster, attendance, advances & payroll"],
+          ["list_pending_approvals", "tool", "Lists quotes, POs & drafted furniture waiting for owner"],
+          ["request_approval", "tool", "Marks quote or PO as pending_approval and asks owner"],
+          ["🔒 record_owner_decision", "locked", "Records owner approved/rejected decision (needs owner_verified=True)"],
+          ["undo_last_action", "tool", "Reverses the latest reversible change using action_log"]
+        ]
+      },
+      project: {
+        role: "Level 2 · Sub-Agent",
+        name: "project_agent",
+        work: "Manages customers, sites/projects, status tracking, furniture matching (with typo tolerance), and room measurements.",
+        example: '"Add sliding wardrobe 8 by 6 by 2 in master bedroom for PRJ-001"',
+        tools: [
+          ["find_customer", "tool", "Search customers by name, phone, or area with their projects"],
+          ["create_customer", "tool", "Add a new customer (blocks duplicate mobile numbers)"],
+          ["create_project", "tool", "Open a new enquiry project for a customer"],
+          ["get_project", "tool", "Load project, customer, saved measurements & quotes"],
+          ["list_projects", "tool", "List projects newest first, optionally filtered by status"],
+          ["update_project_status", "tool", "Move project status (enquiry → measured → quoted → approved → completed)"],
+          ["find_furniture", "tool", "Match spoken words or typos (e.g. dinning table) to furniture types"],
+          ["add_measurement", "tool", "Save an item's dimensions, room, finish & slot choices"],
+          ["update_measurement", "tool", "Correct dimensions, finish, or choices on a saved measurement"],
+          ["remove_measurement", "tool", "Delete a saved measurement from a project"]
+        ]
+      },
+      estimation: {
+        role: "Level 2 · Sub-Agent",
+        name: "estimation_agent",
+        work: "Computes single/multi-item estimates, formal BOQ quotes, discounts, services, en/hi/gu quote texts, and draft furniture rules.",
+        example: '"Give 10% discount on QT-001 and show quote message in Gujarati"',
+        tools: [
+          ["find_furniture", "tool", "Match furniture name/typo to furniture_id & required dimensions"],
+          ["list_choices", "tool", "List selectable slots (board, finish, handle, mattress) & rates"],
+          ["estimate_price", "tool", "Quick un-saved price for 1 item type (supports quantity & drafts)"],
+          ["estimate_quote", "tool", "Quick combined price for multiple different items together"],
+          ["create_quotation", "tool", "Compute BOQ, services & GST from measurements and save quote version"],
+          ["get_quotation", "tool", "Read full details of a saved quotation by quote_id"],
+          ["get_latest_quotation", "tool", "Get the highest quote version for a project"],
+          ["apply_discount", "tool", "Apply discount % on a draft/pending quote & re-check approval rules"],
+          ["revise_quote", "tool", "Create a new quote version after negotiation or size updates"],
+          ["add_service", "tool", "Add extra service (e.g. glass cutting) as a new quote version"],
+          ["quotation_message", "tool", "Format customer-ready message in en, hi, or gu (hides internal costs)"],
+          ["send_quotation", "tool", "Mark quote as sent (blocked until approved if needed)"],
+          ["list_draft_rules", "tool", "List drafted furniture types waiting for owner review"],
+          ["preview_draft_rules", "tool", "Preview BOQ & total cost of a drafted furniture type"],
+          ["update_draft_rule", "tool", "Adjust qty_factor or wastage_pct on a draft material rule"],
+          ["create_draft_furniture", "tool", "Draft a brand-new custom furniture type from an archetype"],
+          ["🔒 approve_rules", "locked", "Approve drafted rules so the type can be quoted (needs owner_verified=True)"]
+        ]
+      },
+      procurement: {
+        role: "Level 2 · Sub-Agent",
+        name: "procurement_agent",
+        work: "Checks workshop stock, compares supplier rates & delivery times, finds reorder shortages, and drafts/sends/receives POs.",
+        example: '"Check stock for QT-005 and draft PO for short items"',
+        tools: [
+          ["find_material", "tool", "Search materials catalog by ID or trade name"],
+          ["check_stock", "tool", "Check stock for 1 material or shortfalls across an entire quote"],
+          ["compare_suppliers", "tool", "Compare every supplier's rate, delivery days, rating & total"],
+          ["get_reorder_list", "tool", "List materials at/below reorder level with cheapest supplier"],
+          ["create_draft_po", "tool", "Draft a purchase order for one supplier"],
+          ["plan_purchase", "tool", "Auto-draft cheapest-supplier POs for all quote shortfalls"],
+          ["get_purchase_order", "tool", "Get full details and status of one purchase order"],
+          ["list_purchase_orders", "tool", "List purchase orders, optionally filtered by status"],
+          ["send_purchase_order", "tool", "Mark an approved PO as sent (blocked until owner approves)"],
+          ["receive_purchase_order", "tool", "Mark a sent PO received and add items to stock"]
+        ]
+      },
+      workers: {
+        role: "Level 2 · Sub-Agent",
+        name: "workers_agent",
+        work: "Manages carpenters and helpers, project assignments, daily attendance, salary advances, and payroll calculations.",
+        example: '"Mark Vinubhai half day today with Rs 300 advance"',
+        tools: [
+          ["list_workers", "tool", "List workers & helpers, optionally filtered by project_id"],
+          ["add_worker", "tool", "Register a new worker or helper with daily wage & phone"],
+          ["assign_worker", "tool", "Assign a worker (by ID or name) to a project site"],
+          ["mark_attendance", "tool", "Record present/half/absent and any salary advance paid"],
+          ["get_attendance", "tool", "View attendance records filtered by worker, project, or dates"],
+          ["payroll_summary", "tool", "Compute days worked, gross pay, advances & net pay"]
+        ]
+      },
+      customer: {
+        role: "Separate · Customer Session",
+        name: "mistry_customer_agent",
+        work: "Isolated customer assistant locked to state['customer_id']. Lets customers check status, read safe quotes, and accept/reject.",
+        example: '"Show my projects and latest quote in Gujarati"',
+        tools: [
+          ["my_projects", "tool", "List only the logged-in customer's own projects"],
+          ["my_project_details", "tool", "View project details, measurements & quotes (ownership checked)"],
+          ["my_latest_quotation", "tool", "Read latest sent quote safely in en/hi/gu"],
+          ["my_quotation_message", "tool", "Read a specific quote message (never shows cost/margin)"],
+          ["accept_my_quotation", "tool", "Record customer acceptance of a sent quote"],
+          ["reject_my_quotation", "tool", "Record customer rejection of a sent quote"]
+        ]
+      }
+    };
+
+    let selectedAgentKey = "main";
+    const toolSearch = document.getElementById("toolSearchInput");
+
+    function renderAgentInspector() {
+      const a = AGENTS[selectedAgentKey];
+      document.querySelectorAll("[data-select-agent]").forEach(btn => {
+        const isSel = btn.dataset.selectAgent === selectedAgentKey;
+        btn.classList.remove("selected-ring", "selected-ring-green");
+        if (isSel) btn.classList.add(selectedAgentKey === "customer" ? "selected-ring-green" : "selected-ring");
+      });
+      document.getElementById("inspRoleBadge").textContent = a.role;
+      document.getElementById("inspAgentName").textContent = a.name;
+      document.getElementById("inspAgentWork").textContent = a.work;
+      document.getElementById("inspToolCount").textContent = `${a.tools.length} tools`;
+      document.getElementById("inspExample").textContent = a.example;
+
+      const q = toolSearch.value.trim().toLowerCase();
+      const listEl = document.getElementById("inspToolList");
+      listEl.innerHTML = "";
+      const filtered = a.tools.filter(([name, , desc]) => !q || name.toLowerCase().includes(q) || desc.toLowerCase().includes(q));
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] p-3 text-center">No tools match "${q}"</div>`;
+        return;
+      }
+      filtered.forEach(([name, kind, desc]) => {
+        const item = document.createElement("div");
+        item.className = "rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs";
+        const tag = kind === "locked"
+          ? `<span class="px-1.5 py-0.5 rounded border border-[var(--warning)] text-[var(--warning)]">Owner-Only</span>`
+          : kind === "handoff"
+            ? `<span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Handoff</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">Tool</span>`;
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-semibold">${name}</span>
+            ${tag}
+          </div>
+          <div class="text-[var(--muted-foreground)] mt-1">${desc}</div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    document.querySelectorAll("[data-select-agent]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedAgentKey = btn.dataset.selectAgent;
+        toolSearch.value = "";
+        renderAgentInspector();
+      });
+    });
+    toolSearch.addEventListener("input", renderAgentInspector);
+    renderAgentInspector();
+
+    // TAB 3: Live Request & Guardrail Simulator
+    const SCENARIOS = [
+      {
+        id: "offtopic",
+        label: "1. Off-Topic Block",
+        prompt: '"Generate python code for fibonacci"',
+        steps: [
+          { title: "User Input Enters Session", status: "Active", tone: "primary", desc: "User types a coding question into chat/run.py or adk web.", payload: 'session.state = {"owner_verified": False}\nuser_content = "Generate python code for fibonacci"' },
+          { title: "Guardrail L1 Intercepts (before_agent_callback)", status: "BLOCKED", tone: "error", desc: "domain_guardrail in chat/guardrails.py detects 'python' and 'generate code'. It immediately returns a refusal without calling any LLM or sub-agent (~0.7s, 0 tool calls).", payload: 'domain_guardrail() -> Content("I am Mistry.AI, built only for furniture & interior workshop operations... I cannot help with coding.")' },
+          { title: "Guardrail L2 + Main Agent", status: "Skipped", tone: "muted", desc: "Skipped because Guardrail L1 already ended the turn.", payload: "(not executed)" },
+          { title: "Sub-Agent Handoff", status: "Skipped", tone: "muted", desc: "No sub-agent invoked.", payload: "(not executed)" },
+          { title: "Approval Gate (gate.py)", status: "Skipped", tone: "muted", desc: "No tool called.", payload: "(not executed)" },
+          { title: "Engine & Reply", status: "Refusal Sent", tone: "error", desc: "User sees the polite domain refusal right away.", payload: "Reply returned in ~0.7s (0 LLM calls, 0 DB calls)." }
+        ]
+      },
+      {
+        id: "estimate",
+        label: "2. Multi-Item Estimate",
+        prompt: '"2 king size bed + 1 dining table 5x3"',
+        steps: [
+          { title: "User Input Enters Session", status: "Active", tone: "primary", desc: "Owner asks for a multi-item price estimate including a draft furniture item (Dining Table).", payload: 'user_content = "price for 2 king size bed and 1 dining table 5 by 3"' },
+          { title: "Guardrail L1 Allows", status: "Passed", tone: "success", desc: "domain_guardrail matches furniture keywords ('king', 'bed', 'dining table', '5 by 3') and lets the request proceed.", payload: "is_on_topic(...) -> True" },
+          { title: "Main Agent Routes Request", status: "Delegating", tone: "primary", desc: "enforce_scope_before_model appends scope reminder. Main Agent picks estimation_agent via AgentTool.", payload: 'AgentTool(estimation_agent)("Calculate price for 2 king size beds and 1 dining table 5x3 ft")' },
+          { title: "Estimation Agent Calls estimate_quote", status: "Running", tone: "primary", desc: "Estimation Agent runs in a fresh sub-session and calls estimate_quote so Python computes everything.", payload: 'estimate_quote(items_json=\'[{"furniture":"king size bed","quantity":2},{"furniture":"dining table","width_ft":5,"depth_ft":3}]\')' },
+          { title: "Gate + Pure Engine Run", status: "Allowed", tone: "success", desc: "gate.py allows estimate_quote. estimation.py fills King=6x6.25 ft, computes shared sheets, GST, and flags Dining Table as draft preview.", payload: '{"ok": true, "has_draft_items": true, "draft_items": ["Dining Table"], "total_inr": 158137.91}' },
+          { title: "Formatted Reply", status: "Complete", tone: "success", desc: "Main Agent presents the exact Rs 1,58,137.91 total and notes Dining Table needs owner approval before formal quoting.", payload: "Total: Rs 1,58,137.91 (0 LLM math; 100% rule-engine verified)." }
+        ]
+      },
+      {
+        id: "approval",
+        label: "3. Owner Approval Gate",
+        prompt: '"Approve Dining Table rules by Harsh"',
+        steps: [
+          { title: "User Input Enters Session", status: "Active", tone: "primary", desc: "Session has owner_verified = False (not yet confirmed in app/UI).", payload: 'session.state = {"owner_verified": False}' },
+          { title: "Guardrail L1 Allows", status: "Passed", tone: "success", desc: "Matches 'approve' + 'dining table' domain terms.", payload: "is_on_topic(...) -> True" },
+          { title: "Main Delegates to Estimation", status: "Delegating", tone: "primary", desc: "Main Agent delegates rule approval to estimation_agent.", payload: 'AgentTool(estimation_agent)("approve Dining Table rules by Harsh")' },
+          { title: "Estimation Calls approve_rules", status: "Attempted", tone: "warning", desc: "Estimation Agent invokes approve_rules('FRN-023', 'Harsh').", payload: 'approve_rules(furniture_id="FRN-023", approved_by="Harsh")' },
+          { title: "🔒 Gate Blocks Tool", status: "BLOCKED", tone: "error", desc: "before_tool_callback (_gate → check_gate) checks state['owner_verified']. Since it is False, Python blocks execution before touching the DB!", payload: '{"ok": false, "error": "owner_only", "message": "approve_rules is the owner\'s decision. Ask the owner to confirm it."}' },
+          { title: "Owner Confirmation Requested", status: "Waiting", tone: "warning", desc: "Agent asks owner to confirm via dashboard button or verified session (--verified).", payload: "DB stays unchanged until owner_verified == True." }
+        ]
+      },
+      {
+        id: "customer",
+        label: "4. Customer Session",
+        prompt: '"Show my projects & latest quote"',
+        steps: [
+          { title: "Customer Session Starts", status: "Active", tone: "success", desc: "Customer connects via --customer CUST-001 (separate mistry_customer_agent).", payload: 'session.state = {"customer_id": "CUST-001"}' },
+          { title: "Customer Guardrail L1", status: "Passed", tone: "success", desc: "customer_domain_guardrail verifies the request is about projects/quotes.", payload: "is_on_topic(...) -> True" },
+          { title: "Customer Agent Runs", status: "Active", tone: "success", desc: "Only has 6 customer-scoped tools. Cannot reach Main Agent or other customers.", payload: "tools = [my_projects, my_project_details, my_latest_quotation, ...]" },
+          { title: "Ownership Check in Tools", status: "Verified", tone: "success", desc: "my_projects() and my_latest_quotation() filter strictly by state['customer_id'] == 'CUST-001'.", payload: "select * from projects where customer_id = 'CUST-001'" },
+          { title: "Cost & Margin Stripped", status: "Protected", tone: "success", desc: "quotation_message() formats items, GST, and total while hiding material cost, overhead, and profit margin.", payload: "Hides: material_cost, overhead, margin_pct, margin_amount" },
+          { title: "Safe Customer Reply", status: "Complete", tone: "success", desc: "Customer sees only their own project PRJ-001 and safe quote details.", payload: "Returns PRJ-001 details safely." }
+        ]
+      }
+    ];
+
+    let curScenarioIdx = 0;
+    let curStepIdx = 0;
+    const scenBtnsEl = document.getElementById("scenarioButtons");
+    const trackEl = document.getElementById("stepperTrack");
+
+    SCENARIOS.forEach((s, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.scenIdx = idx;
+      b.className = "cursor-pointer rounded-xl border p-2.5 text-left text-xs";
+      b.innerHTML = `<div class="font-semibold">${s.label}</div><div class="text-[var(--muted-foreground)] mt-0.5 truncate">${s.prompt}</div>`;
+      b.addEventListener("click", () => { curScenarioIdx = idx; curStepIdx = 0; renderSimulator(); });
+      scenBtnsEl.appendChild(b);
+    });
+
+    function toneStyles(tone) {
+      if (tone === "error") return "border-[var(--error)] text-[var(--error)]";
+      if (tone === "success") return "border-[var(--success)] text-[var(--success)]";
+      if (tone === "warning") return "border-[var(--warning)] text-[var(--warning)]";
+      if (tone === "primary") return "border-[var(--primary)] text-[var(--primary)]";
+      return "border-[var(--border)] text-[var(--muted-foreground)]";
+    }
+
+    function renderSimulator() {
+      const sc = SCENARIOS[curScenarioIdx];
+      document.querySelectorAll("[data-scen-idx]").forEach(b => {
+        const active = Number(b.dataset.scenIdx) === curScenarioIdx;
+        b.className = active
+          ? "cursor-pointer rounded-xl border-2 border-[var(--primary)] bg-[var(--background)] p-2.5 text-left text-xs"
+          : "cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 text-left text-xs hover:bg-[var(--secondary)]";
+      });
+
+      trackEl.innerHTML = "";
+      sc.steps.forEach((st, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isCurrent = i === curStepIdx;
+        btn.className = `cursor-pointer rounded-lg border p-2.5 text-left text-xs transition-all ${
+          isCurrent ? "border-2 border-[var(--primary)] bg-[var(--background)]" : "border-[var(--border)] bg-[var(--background)] opacity-80 hover:opacity-100"
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-semibold">Step ${i + 1}</span>
+            <span class="px-1.5 py-0.5 rounded border text-[11px] ${toneStyles(st.tone)}">${st.status}</span>
+          </div>
+          <div class="text-[var(--muted-foreground)] mt-1 line-clamp-2">${st.title}</div>
+        `;
+        btn.addEventListener("click", () => { curStepIdx = i; renderSimulator(); });
+        trackEl.appendChild(btn);
+      });
+
+      const step = sc.steps[curStepIdx];
+      document.getElementById("simStepNum").textContent = `Step ${curStepIdx + 1} of 6`;
+      document.getElementById("simStepTitle").textContent = step.title;
+      const stEl = document.getElementById("simStepStatus");
+      stEl.textContent = step.status;
+      stEl.className = `px-2.5 py-0.5 rounded-full text-xs font-medium border ${toneStyles(step.tone)}`;
+      document.getElementById("simStepDesc").textContent = step.desc;
+      document.getElementById("simStepPayload").textContent = step.payload;
+
+      document.getElementById("prevStepBtn").disabled = curStepIdx === 0;
+      document.getElementById("nextStepBtn").disabled = curStepIdx === sc.steps.length - 1;
+    }
+
+    document.getElementById("prevStepBtn").addEventListener("click", () => { if (curStepIdx > 0) { curStepIdx--; renderSimulator(); } });
+    document.getElementById("nextStepBtn").addEventListener("click", () => { if (curStepIdx < 5) { curStepIdx++; renderSimulator(); } });
+    renderSimulator();
+
+    // TAB 5: Database Schema Master-Detail Explorer
+    const DB_TABLES = [
+      { group: "Reference & Rules (Cached)", name: "furniture_types", rows: 73, desc: "6 approved + 67 draft furniture/interior items with labour rate & standard sizes", cols: "furniture_id:varchar, name_en:varchar, aliases:varchar, required_dimensions:varchar, default_options:jsonb, labour_rate_per_sqft:numeric, status:varchar, archetype:varchar, draft_notes:text, standard_sizes:jsonb, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "estimation_rules", rows: 834, desc: "Material formulas per furniture (calc_basis, qty_factor, wastage_pct, choosable slot)", cols: "rule_id:varchar, furniture_id:varchar, material_id:varchar, calc_basis:varchar, qty_factor:numeric, wastage_pct:numeric, slot:varchar, only_if_slot:varchar, status:varchar, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "slot_options", rows: 79, desc: "Swappable options per slot (boards, laminates, veneers, handles, mattresses, fabrics, stone)", cols: "slot:varchar, option_key:varchar, label:varchar, material_id:varchar, aliases:varchar, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "materials_catalog", rows: 603, desc: "Plywood, laminates, hardware, upholstery, stone, glass, solid wood & consumables", cols: "material_id:varchar, name_en:varchar, unit:varchar, size:varchar, grade:varchar, category:varchar, aliases:varchar, coverage_sqft:numeric, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "services_catalog", rows: 38, desc: "Workshop & outsourced jobs (fixing, PU polish, veneer pressing, CNC, glass cutting, ceiling)", cols: "service_id:varchar, name_en:varchar, category:varchar, unit:varchar, rate_inr:numeric, min_charge_inr:numeric, vendor:varchar, lead_days:integer, aliases:varchar, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "service_rules", rows: 80, desc: "Auto-included services triggered by furniture type or chosen slot option", cols: "rule_id:varchar, furniture_id:varchar, service_id:varchar, calc_basis:varchar, qty_factor:numeric, when_slot:varchar, when_option:varchar, status:varchar, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "suppliers", rows: 6, desc: "Material vendors with locality, delivery days, WhatsApp & rating", cols: "supplier_id:varchar, name:varchar, area:varchar, contact:varchar, delivery_days:integer, whatsapp:varchar, rating:numeric, created_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "supplier_prices", rows: 2532, desc: "Supplier-wise unit rates (rate_inr) and stock availability", cols: "price_id:varchar, supplier_id:varchar, material_id:varchar, rate_inr:numeric, availability:varchar, last_updated:timestamptz, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Reference & Rules (Cached)", name: "business_settings", rows: 1, desc: "Global margin, min margin, max discount without approval, GST %, transport & overhead", cols: "setting_id:varchar, default_margin_pct:numeric, min_allowed_margin_pct:numeric, max_discount_without_approval_pct:numeric, gst_rate_pct:numeric, transport_flat_fee:numeric, overhead_pct:numeric, created_at:timestamptz" },
+      { group: "Projects & Quotes (Live)", name: "customers", rows: 32, desc: "Client profiles with unique normalized +91 mobile number, area & flat type", cols: "customer_id:varchar, name:varchar, area:varchar, flat_type:varchar, phone:varchar, address:varchar, created_at:timestamptz" },
+      { group: "Projects & Quotes (Live)", name: "projects", rows: 27, desc: "Site projects tracking lifecycle (enquiry → measured → quoted → approved → completed)", cols: "project_id:varchar, customer_id:varchar, site:varchar, status:varchar, start_date:date, title:varchar, flat_type:varchar, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Projects & Quotes (Live)", name: "rooms_measurements", rows: 76, desc: "Saved room-by-room furniture dimensions (ft) & finish/slot choices", cols: "measurement_id:varchar, project_id:varchar, room:varchar, furniture_id:varchar, width_ft:numeric, height_ft:numeric, depth_ft:numeric, finish:varchar, options:jsonb, created_at:timestamptz" },
+      { group: "Projects & Quotes (Live)", name: "quotations", rows: 14, desc: "Versioned quotes storing costs, margin, discount, GST, BOQ/service JSON & approval status", cols: "quote_id:varchar, project_id:varchar, version:integer, total_inr:numeric, status:varchar, material_cost:numeric, labour_cost:numeric, service_cost:numeric, transport:numeric, overhead:numeric, margin_pct:numeric, margin_amount:numeric, discount_pct:numeric, discount_amount:numeric, effective_margin_pct:numeric, gst:numeric, boq_items:jsonb, service_items:jsonb, items:jsonb, needs_approval:boolean, approval_reasons:varchar, approved_by:varchar, approved_at:timestamptz, sent_at:timestamptz, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Stock, Staff & Audit (Live)", name: "inventory", rows: 603, desc: "Workshop stock levels, reserved stock, reorder thresholds & rack location", cols: "inventory_id:varchar, material_id:varchar, current_stock:numeric, reserved_stock:numeric, reorder_level:numeric, unit:varchar, location:varchar, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Stock, Staff & Audit (Live)", name: "purchase_orders", rows: 12, desc: "Supplier POs (draft → pending_approval → approved → sent → received / cancelled)", cols: "po_id:varchar, project_id:varchar, supplier_id:varchar, items:jsonb, total_inr:numeric, status:varchar, approved_by:varchar, approved_at:timestamptz, received_at:timestamptz, created_at:timestamptz, updated_at:timestamptz" },
+      { group: "Stock, Staff & Audit (Live)", name: "workers", rows: 25, desc: "Carpenters & helpers with daily salary, skills, phone & current project", cols: "worker_id:varchar, name:varchar, role:varchar, phone:varchar, salary_per_day:numeric, skills:varchar, project_id:varchar, created_at:timestamptz" },
+      { group: "Stock, Staff & Audit (Live)", name: "attendance", rows: 125, desc: "Daily worker attendance (present / half / absent) and salary advances paid", cols: "attendance_id:varchar, worker_id:varchar, project_id:varchar, work_date:date, status:varchar, advance_inr:numeric, created_at:timestamptz" },
+      { group: "Stock, Staff & Audit (Live)", name: "action_log", rows: 143, desc: "Immutable audit trail with before/after JSON snapshots & latency (powers undo)", cols: "log_id:uuid, actor:varchar, action:varchar, entity_type:varchar, entity_id:varchar, before_data:jsonb, after_data:jsonb, status:varchar, latency_ms:integer, created_at:timestamptz" }
+    ];
+
+    const DB_FILTERS = ["All", "Reference & Rules (Cached)", "Projects & Quotes (Live)", "Stock, Staff & Audit (Live)"];
+    let dbFilter = "All";
+    let selectedTableName = "furniture_types";
+    const dbSearch = document.getElementById("dbSearchInput");
+    const dbFilterEl = document.getElementById("dbFilterBtns");
+    const dbCardsEl = document.getElementById("dbTableCards");
+
+    DB_FILTERS.forEach(f => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.dbFilter = f;
+      b.textContent = f;
+      b.addEventListener("click", () => { dbFilter = f; renderDbExplorer(); });
+      dbFilterEl.appendChild(b);
+    });
+
+    function renderDbExplorer() {
+      document.querySelectorAll("[data-db-filter]").forEach(b => {
+        const active = b.dataset.dbFilter === dbFilter;
+        b.className = active
+          ? "cursor-pointer px-3 py-1 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "cursor-pointer px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]";
+      });
+
+      const q = dbSearch.value.trim().toLowerCase();
+      const visible = DB_TABLES.filter(t =>
+        (dbFilter === "All" || t.group === dbFilter) &&
+        (!q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.cols.toLowerCase().includes(q))
+      );
+      if (visible.length && !visible.some(t => t.name === selectedTableName)) {
+        selectedTableName = visible[0].name;
+      }
+
+      dbCardsEl.innerHTML = "";
+      if (!visible.length) {
+        dbCardsEl.innerHTML = `<div class="col-span-full text-xs text-[var(--muted-foreground)] p-4 text-center border border-[var(--border)] rounded-xl">No tables match "${q}"</div>`;
+      } else {
+        visible.forEach(t => {
+          const isSel = t.name === selectedTableName;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `card-hover cursor-pointer rounded-xl border p-3 text-left ${
+            isSel ? "border-2 border-[var(--primary)] bg-[var(--background)]" : "border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]"
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold font-mono">${t.name}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono">${t.rows}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${t.desc}</div>
+          `;
+          btn.addEventListener("click", () => { selectedTableName = t.name; renderDbExplorer(); });
+          dbCardsEl.appendChild(btn);
+        });
+      }
+
+      const sel = DB_TABLES.find(t => t.name === selectedTableName) || DB_TABLES[0];
+      document.getElementById("dbInspGroup").textContent = sel.group;
+      document.getElementById("dbInspName").textContent = sel.name;
+      document.getElementById("dbInspDesc").textContent = sel.desc;
+      document.getElementById("dbInspRows").textContent = `${sel.rows} rows`;
+
+      const colsEl = document.getElementById("dbInspCols");
+      colsEl.innerHTML = "";
+      sel.cols.split(", ").forEach(pair => {
+        const [col, dtype] = pair.split(":");
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs font-mono";
+        row.innerHTML = `<span>${col}</span><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--primary)]">${dtype}</span>`;
+        colsEl.appendChild(row);
+      });
+    }
+
+    dbSearch.addEventListener("input", renderDbExplorer);
+    renderDbExplorer();
+  </script>
+</body>
+</html>

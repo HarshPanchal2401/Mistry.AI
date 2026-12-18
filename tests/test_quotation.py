@@ -7,10 +7,11 @@ Works on a temporary project (PRJ-TEST) and deletes everything it created at the
 
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from backend import db  # noqa: E402
+from backend import db, estimation, refdata  # noqa: E402
 from backend.tools import quotation as qt  # noqa: E402
 
 PROJECT = "PRJ-TEST"
@@ -84,8 +85,17 @@ def run():
     assert not r["ok"] and r["problems"][0]["missing"] == ["height_ft"], r
     print("ok  unrealistic and missing sizes refused")
 
-    r = qt.create_quotation(PROJECT, items=[{"furniture_id": "FRN-002", "width_ft": 6}])
-    assert not r["ok"] and r["error"] == "missing_supplier_price" and r["materials"], r
+    items = [{"furniture_id": "FRN-001", "width_ft": 8, "height_ft": 6, "depth_ft": 2}]
+    priced = estimation.calculate_quote(items)
+    assert priced["complete"] and priced["boq_items"], priced
+    material_id = priced["boq_items"][0]["material_id"]
+    reference = refdata.get()
+    prices = reference["best_price"].copy()
+    del prices[material_id]
+    with patch.object(refdata, "get", return_value={**reference, "best_price": prices}):
+        r = qt.create_quotation(PROJECT, items=items)
+    assert not r["ok"] and r["error"] == "missing_supplier_price", r
+    assert [line["material_id"] for line in r["materials"]] == [material_id], r
     n = db.fetch_one("select count(*) as n from quotations where project_id=%s", (PROJECT,))["n"]
     assert n == 3, n  # the refused quote was not saved
     print(f"ok  unpriced material refused, nothing saved: {[m['material_id'] for m in r['materials']]}")

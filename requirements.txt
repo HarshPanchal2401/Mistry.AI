@@ -1,10 +1,11 @@
 # Agents and voice
 google-adk==2.14.1
 
-# Backend
+# Backend & UI
 fastapi>=0.136
 uvicorn>=0.47
 websockets>=15.0
+streamlit>=1.40
 
 # Database (Supabase Postgres)
 psycopg[binary]>=3.3
